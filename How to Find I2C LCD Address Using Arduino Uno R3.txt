@@ -1,0 +1,96 @@
+/*
+=========================================================
+   How to Find I2C LCD Address Using Arduino Uno R3
+=========================================================
+
+Description:
+This Arduino sketch scans all I2C addresses (1 to 127)
+and displays the address of any connected I2C device
+such as an I2C LCD (16x2 or 20x4), OLED display,
+RTC module, sensors, etc.
+
+How to Use:
+1. Connect the I2C LCD to Arduino Uno R3:
+   VCC -> 5V
+   GND -> GND
+   SDA -> A4
+   SCL -> A5
+
+2. Upload this code to Arduino Uno.
+3. Open Serial Monitor.
+4. Set Baud Rate to 9600.
+5. Press Reset if required.
+6. The detected I2C address will be displayed.
+
+Common LCD Addresses:
+0x27
+0x3F
+
+MADE BY:
+SIR ANWAR SIRAJ
+DS & AI ROBOTICS (ELECTRONICS)
+=========================================================
+*/
+
+#include <Wire.h>
+
+void setup() {
+  Wire.begin();
+
+  Serial.begin(9600);
+  while (!Serial);
+
+  Serial.println();
+  Serial.println("====================================");
+  Serial.println(" How to Find I2C LCD Address");
+  Serial.println(" Arduino Uno R3");
+  Serial.println("====================================");
+  Serial.println("I2C Scanner Started...");
+  Serial.println();
+}
+
+void loop() {
+  byte error, address;
+  int nDevices = 0;
+
+  Serial.println("Scanning for I2C Devices...");
+
+  for (address = 1; address < 127; address++) {
+
+    Wire.beginTransmission(address);
+    error = Wire.endTransmission();
+
+    if (error == 0) {
+      Serial.print("I2C Device Found at Address: 0x");
+
+      if (address < 16)
+        Serial.print("0");
+
+      Serial.print(address, HEX);
+      Serial.println();
+
+      nDevices++;
+    }
+    else if (error == 4) {
+      Serial.print("Unknown Error at Address: 0x");
+
+      if (address < 16)
+        Serial.print("0");
+
+      Serial.println(address, HEX);
+    }
+  }
+
+  if (nDevices == 0) {
+    Serial.println("No I2C Devices Found!");
+  } else {
+    Serial.println();
+    Serial.print("Total I2C Devices Found: ");
+    Serial.println(nDevices);
+  }
+
+  Serial.println("------------------------------------");
+  Serial.println();
+
+  delay(5000); // Scan every 5 seconds
+}
